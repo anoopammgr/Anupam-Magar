@@ -418,7 +418,52 @@ function updateMuktakCount(shown, total) {
   if (count) count.textContent = `देखाइँदै: ${shown} / जम्मा: ${total}`;
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+
+  // Get published content from Supabase
+  const supabaseClient = window.supabase.createClient(
+    "https://mdjqzlknsfrfsgyjkcig.supabase.co",
+    "sb_publishable_iLMgw9AfsdHJxoNcoydtYw_lkaoa4vA"
+  );
+
+  const { data: onlinePosts, error: onlineError } =
+    await supabaseClient
+      .from('website_content')
+      .select('*')
+      .eq('is_published', true)
+      .order('sort_order', { ascending: true });
+
+  if (onlineError) {
+    console.error("Supabase content error:", onlineError.message);
+  } else if (onlinePosts) {
+    const categoryMap = {
+      muktak: 'muktak',
+      gajal: 'gajal',
+      poetry: 'poetry',
+      status: 'status',
+      thoughts: 'thoughts',
+      videos: 'videos'
+    };
+
+    Object.entries(categoryMap).forEach(([databaseType, pageType]) => {
+      const newPosts = onlinePosts
+        .filter(item => item.content_type === databaseType)
+        .map(item => ({
+          title: item.title || '',
+          body: item.body || '',
+          url: item.video_url || '',
+          image_url: item.image_url || ''
+        }));
+
+      posts[pageType] = [
+        ...(posts[pageType] || []),
+        ...newPosts
+      ];
+    });
+  }
+
+  // Existing website rendering continues below
+
   renderCollection('muktakList', posts.muktak, 'मुक्तक', 'अहिलेसम्म मुक्तक थपिएको छैन।');
   renderCollection('gajalList', posts.gajal, 'गजल', 'अहिलेसम्म गजल थपिएको छैन।');
   renderCollection('poetryList', posts.poetry, 'कविता', 'अहिलेसम्म कविता थपिएको छैन।');
