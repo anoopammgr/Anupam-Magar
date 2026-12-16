@@ -267,7 +267,13 @@ function renderCollection(targetId, items, fallbackTitle, emptyMessage) {
   }
 
   target.innerHTML = items.map((item, index) => {
-    const title = item.title || `${fallbackTitle} — ${String(index + 1).padStart(2, '0')}`;
+    
+const title = targetId === 'statusList'
+  ? 'Lines & Status'
+  : targetId === 'thoughtList'
+    ? 'समाज र विचार'
+    : (item.title || `${fallbackTitle} — ${String(index + 1).padStart(2, '0')}`);
+
     return `
       <details class="collection-item ${item.is_featured ? 'featured-item' : ''}">
         <summary class="item-toggle">
