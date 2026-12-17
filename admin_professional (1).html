@@ -1,0 +1,882 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANUPAM MAGAR | Admin Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .login-page {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 5px 25px #0001;
+    }
+    h1, h2, h3 { margin-top: 0; }
+    .brand { color: #c62828; }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 15px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      background: white;
+    }
+    textarea { min-height: 130px; resize: vertical; }
+    label { font-weight: bold; font-size: 14px; }
+    .btn {
+      border: 0;
+      padding: 11px 16px;
+      border-radius: 7px;
+      background: #c62828;
+      color: white;
+      font-weight: bold;
+    }
+    .btn:hover { opacity: .88; }
+    .btn-secondary { background: #333; }
+    .btn-danger { background: #b71c1c; }
+    .btn-small { padding: 7px 10px; font-size: 12px; }
+
+    header {
+      background: #171717;
+      color: white;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h2 { margin: 0; font-size: 19px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 65px);
+    }
+    aside {
+      background: white;
+      padding: 20px 12px;
+      border-right: 1px solid #eee;
+    }
+    .nav-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border: 0;
+      background: transparent;
+      border-radius: 7px;
+      margin-bottom: 5px;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      background: #ffebee;
+      color: #b71c1c;
+      font-weight: bold;
+    }
+    main { padding: 25px; min-width: 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    .stat, .panel {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px #00000008;
+    }
+    .stat strong { display: block; font-size: 28px; margin-top: 8px; }
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .item {
+      border: 1px solid #eee;
+      border-radius: 9px;
+      padding: 14px;
+      margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+    .item h3 { margin-bottom: 7px; }
+    .muted { color: #777; font-size: 13px; }
+    .actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px; }
+    .status { font-size: 12px; font-weight: bold; }
+    .published { color: #16803c; }
+    .unpublished { color: #b45309; }
+    #message { margin: 12px 0; font-size: 14px; }
+    .error { color: #c62828; }
+    .success { color: #16803c; }
+    .help { color:#666; font-size:12px; margin:-8px 0 12px; }
+    .featured-admin{display:inline-block;margin:5px 0;padding:3px 8px;background:#fff0d9;color:#87551d;border-radius:12px;font-size:11px;font-weight:800;}
+    .duplicate-warning{padding:12px;margin:12px 0;border:1px solid #e6a3a3;background:#fff3f3;color:#a51d2d;border-radius:8px;font-size:13px;}
+
+    .subcategory-help{font-size:12px;color:#777;margin:-8px 0 12px;line-height:1.6}
+    .profile-image-manager{margin:18px 0;padding:16px;border:1px solid #eadde0;border-radius:14px;background:#fffafb}
+    .profile-image-manager h3{margin:0 0 12px;color:#791d2d;font-size:15px}
+    .profile-image-preview{min-height:44px;margin:7px 0 14px;border:1px dashed #d8c5ca;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#88777b;font-size:12px;background:#fff}
+    .profile-image-preview img{width:100%;height:120px;object-fit:cover;display:block}
+
+    .subcategory-tag{display:inline-block;margin:5px 0;padding:4px 9px;border-radius:20px;background:#f7edf0;color:#791d2d;font-size:11px;font-weight:700}
+    .featured-admin{box-shadow:0 2px 8px #87551d12}
+
+    .preview { max-width:150px; max-height:120px; display:block; margin:8px 0; border-radius:8px; }
+    .profile-panel { margin-bottom:20px; }
+    input[type=file] { padding:8px; }
+    @media (max-width:750px) { .stats {grid-template-columns:1fr 1fr;} }
+
+    @media (max-width: 750px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { display: flex; overflow-x: auto; gap: 5px; padding: 10px; }
+      .nav-btn { white-space: nowrap; width: auto; }
+      main { padding: 15px; }
+      .content-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      header { padding: 15px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOGIN -->
+  <section id="loginPage" class="login-page">
+    <div class="login-box">
+      <h2 class="brand">ANUPAM MAGAR</h2>
+      <p>Admin Dashboard Login</p>
+
+      <form id="loginForm">
+        <label>Email Address</label>
+        <input id="email" type="email" placeholder="Admin email" required>
+
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Password" required>
+
+        <button class="btn" type="submit" style="width:100%">
+          Login to Dashboard
+        </button>
+      </form>
+      <div id="loginMessage"></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="hidden">
+    <header>
+      <h2>ANUPAM MAGAR | Admin Panel</h2>
+      <button class="btn btn-secondary" id="logoutBtn">Logout</button>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <button class="nav-btn active" data-category="all">Dashboard</button>
+        <button class="nav-btn" data-category="profile">Profile Settings</button>
+        <button class="nav-btn" data-category="muktak">Muktak</button>
+        <button class="nav-btn" data-category="gajal">Gajal</button>
+        <button class="nav-btn" data-category="poetry">Poetry</button>
+        <button class="nav-btn" data-category="status">Status</button>
+        <button class="nav-btn" data-category="thoughts">Thoughts</button>
+        <button class="nav-btn" data-category="videos">Videos</button>
+      </aside>
+
+      <main>
+        <h2 id="pageTitle">Dashboard Overview</h2>
+        <button class="btn btn-danger btn-small" id="deleteAllContentBtn" type="button">Delete All Old Content</button>
+        <p class="help">सबै पुराना सामग्री हटाएर नयाँ Upload सुरु गर्न मात्र प्रयोग गर्नुहोस्। यो कार्य फिर्ता गर्न मिल्दैन।</p>
+
+        <div class="stats">
+          <div class="stat">Total Content<strong id="totalCount">0</strong></div>
+          <div class="stat">Published<strong id="publishedCount">0</strong></div>
+          <div class="stat">Unpublished<strong id="unpublishedCount">0</strong></div>
+        </div>
+
+        <section class="panel profile-panel hidden" id="profilePanel">
+          <h2>Profile Management</h2>
+          <p class="muted">यहाँबाट Profile Photo परिवर्तन गर्नुहोस्। Save गरेपछि Website मा स्वतः देखिन्छ।</p>
+          <form id="profileForm">
+            <label>New Profile Photo</label>
+            <input id="profileImageFile" type="file" accept="image/*">
+            <img id="profilePreview" class="preview" alt="Profile preview" hidden>
+            <label>Profile Description (optional)</label>
+            <textarea id="profileBio" placeholder="Write your profile description..."></textarea>
+            <button class="btn" type="submit" id="saveProfileBtn">Save Profile</button>
+            <div id="profileMessage"></div>
+          </form>
+        </section>
+
+        <div class="content-grid" id="contentWorkspace">
+          <section class="panel">
+            <h2 id="formTitle">Add New Content</h2>
+
+            <form id="contentForm">
+              <input type="hidden" id="contentId">
+              <input type="hidden" id="currentMediaUrl">
+
+              <label>Category</label>
+              <select id="contentType" required>
+                <option value="muktak">Muktak</option>
+                <option value="gajal">Gajal</option>
+                <option value="poetry">Poetry</option>
+                <option value="status">Status</option>
+                <option value="thoughts">Thoughts</option>
+                <option value="videos">Videos</option>
+              </select>
+
+              <label for="subcategory">Subcategory / उप-विधा</label>
+              <input id="subcategory" type="text" list="subcategorySuggestions"
+                placeholder="जस्तै: Love and Emotions" autocomplete="off">
+              <datalist id="subcategorySuggestions"></datalist>
+              <p class="subcategory-help">हरेक Main Category का लागि Subcategory राख्नुहोस्। पुरानो Content Edit गरेर पनि यहाँ Subcategory थप्न सकिन्छ। नयाँ नाम पनि लेख्न मिल्छ।</p>
+
+              <div class="profile-image-manager">
+                <h3>Category & Subcategory Profile Images</h3>
+                <label>Main Category Profile Image</label>
+                <input id="categoryProfileFile" type="file" accept="image/*">
+                <input id="currentCategoryProfileUrl" type="hidden">
+                <div id="categoryProfilePreview" class="profile-image-preview">No category profile image selected</div>
+                <label>Subcategory Profile Image</label>
+                <input id="subcategoryProfileFile" type="file" accept="image/*">
+                <input id="currentSubcategoryProfileUrl" type="hidden">
+                <div id="subcategoryProfilePreview" class="profile-image-preview">No subcategory profile image selected</div>
+                <p class="subcategory-help">यी Image सम्बन्धित Category/Subcategory का सबै प्रकाशित सामग्रीमा साझा रूपमा देखिन्छन्।</p>
+              </div>
+
+              <label>Content Number (Automatic)</label>
+              <input id="title" type="text" placeholder="Category छानेपछि स्वतः नम्बर बन्छ" readonly required>
+              <p class="help">उदाहरण: Muktak-1, Muktak-2, Gajal-1, Poem-1 — आफैँ नम्बर तयार हुन्छ।</p>
+
+              <label>Content / Description</label>
+              <textarea id="body" placeholder="Write your content here..."></textarea>
+
+              <label>Content Type</label>
+              <select id="mediaType">
+                <option value="text">Text only</option>
+                <option value="image">Image upload</option>
+                <option value="video">Video upload</option>
+                <option value="youtube">YouTube link</option>
+                <option value="facebook">Facebook link</option>
+                <option value="tiktok">TikTok link</option>
+                <option value="pdf">PDF upload</option>
+                <option value="document">Document upload</option>
+              </select>
+
+              <label>Upload Image / Video / PDF / Document</label>
+              <input id="mediaFile" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
+              <p class="help">Video ठूला फाइलका लागि hosting/storage limit जाँच गर्नुहोस्।</p>
+
+              <label>External Link (YouTube / Facebook / TikTok / other)</label>
+              <input id="externalUrl" type="url" placeholder="https://...">
+
+              <label>Display Order (optional)</label>
+              <input id="sortOrder" type="number" value="0">
+              <p class="help">क्रम संख्या वेबसाइटमा category अनुसार स्वतः ०१, ०२, ०३... देखिन्छ।</p>
+
+              <label>
+                <input id="isFeatured" type="checkbox" style="width:auto;margin-right:7px">
+                Feature / Highlight this content
+              </label>
+              <p class="help">चयन गरेपछि वेबसाइटमा विशेष सिर्जना floating highlight मा देखिन्छ।</p>
+              <label>
+                <input id="isPublished" type="checkbox" checked
+                  style="width:auto;margin-right:7px">
+                Publish this content
+              </label>
+
+              <button class="btn" type="submit" id="saveBtn">Save Content</button>
+              <button class="btn btn-secondary hidden" type="button" id="cancelBtn">
+                Cancel Edit
+              </button>
+              <div id="message"></div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <h2 id="listTitle">All Content</h2>
+            <input id="searchBox" type="search" placeholder="Search content...">
+            <div id="contentList">Loading content...</div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </section>
+
+<script>
+  // DOM helper must be initialized before any event listeners use it.
+  const $ = id => document.getElementById(id);
+
+  // SUPABASE CONNECTION
+  const SUPABASE_URL = "https://mdjqzlknsfrfsgyjkcig.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_iLMgw9AfsdHJxoNcoydtYw_lkaoa4vA";
+
+  const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const categories = {
+    muktak: "Muktak",
+    gajal: "Gajal",
+    poetry: "Poem",
+    status: "Status",
+    thoughts: "Thought",
+    videos: "Video",
+    profile: "Profile Settings"
+  };
+
+  const subcategoryOptions = {
+    muktak: ["Society and Reality", "Love and Emotions", "Revolution and Change", "Life and Philosophy"],
+    gajal: ["Love and Romance", "Separation and Pain", "Society and Reality", "Life and Philosophy"],
+    poetry: ["Love and Emotions", "Nature and Beauty", "Society and Reality", "Life and Philosophy", "Revolution and Change"],
+    status: ["Love Status", "Sad Status", "Motivational Status", "Life Status", "Attitude Status"],
+    thoughts: ["Life and Philosophy", "Society and Reality", "Motivation and Inspiration", "Personal Reflections"],
+    videos: ["Poetry Videos", "Gajal Videos", "Muktak Videos", "Motivational Videos", "Other Videos"]
+  };
+
+  function refreshSubcategorySuggestions(selectedValue = "") {
+    const category = $("contentType").value;
+    const list = $("subcategorySuggestions");
+    if (!list) return;
+    const values = new Set(subcategoryOptions[category] || []);
+    allContent.filter(item => item.content_type === category && item.subcategory)
+      .forEach(item => values.add(item.subcategory));
+    list.innerHTML = [...values].map(value =>
+      `<option value="${escapeHTML(value)}"></option>`
+    ).join("");
+    if (selectedValue) $("subcategory").value = selectedValue;
+  }
+
+  function setProfilePreview(previewId, url) {
+    const box = $(previewId);
+    if (!box) return;
+    box.innerHTML = url
+      ? `<img src="${escapeHTML(url)}" alt="Profile image preview">`
+      : "No profile image selected";
+  }
+
+  function loadProfileImages(category, subcategory = "") {
+    const categoryItem = allContent.find(item => item.content_type === category && item.category_image_url);
+    const subcategoryItem = allContent.find(item => item.content_type === category &&
+      (item.subcategory || "सामान्य") === (subcategory || "सामान्य") && item.subcategory_image_url);
+    const categoryUrl = categoryItem?.category_image_url || "";
+    const subcategoryUrl = subcategoryItem?.subcategory_image_url || "";
+    $("currentCategoryProfileUrl").value = categoryUrl;
+    $("currentSubcategoryProfileUrl").value = subcategoryUrl;
+    setProfilePreview("categoryProfilePreview", categoryUrl);
+    setProfilePreview("subcategoryProfilePreview", subcategoryUrl);
+  }
+
+  $("contentType").addEventListener("change", () => {
+    loadProfileImages($("contentType").value, $("subcategory").value.trim());
+  });
+  $("subcategory").addEventListener("change", () => {
+    loadProfileImages($("contentType").value, $("subcategory").value.trim());
+  });
+  $("categoryProfileFile").addEventListener("change", () => {
+    const file = $("categoryProfileFile").files[0];
+    if (file) setProfilePreview("categoryProfilePreview", URL.createObjectURL(file));
+  });
+  $("subcategoryProfileFile").addEventListener("change", () => {
+    const file = $("subcategoryProfileFile").files[0];
+    if (file) setProfilePreview("subcategoryProfilePreview", URL.createObjectURL(file));
+  });
+
+  const MEDIA_BUCKET = "website-media";
+  function showProfileMessage(text, type = "success") {
+    $("profileMessage").textContent = text;
+    $("profileMessage").className = type;
+  }
+  function safeFileName(name) {
+    return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/-+/g, "-");
+  }
+  async function uploadMedia(file, folder = "content") {
+    if (!file) return null;
+    const path = `${folder}/${Date.now()}-${crypto.randomUUID()}-${safeFileName(file.name)}`;
+    const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, file, { upsert: false, contentType: file.type || undefined });
+    if (error) throw error;
+    const { data } = db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  }
+
+  let allContent = [];
+  let currentCategory = "all";
+
+  function nextCategoryTitle(category, currentId = "") {
+    const prefix = categories[category] || category;
+    const existing = allContent.filter(item =>
+      item.content_type === category && String(item.id) !== String(currentId || "")
+    );
+    const numbers = existing.map(item => {
+      const match = String(item.title || "").match(new RegExp("^" + prefix.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "-(\\d+)$", "i"));
+      return match ? Number(match[1]) : 0;
+    });
+    const maxNumber = Math.max(0, ...numbers);
+    const nextNumber = maxNumber > 0 ? maxNumber + 1 : existing.length + 1;
+    return `${prefix}-${nextNumber}`;
+  }
+
+  function refreshAutoTitle() {
+    const id = $("contentId").value;
+    $("title").value = nextCategoryTitle($("contentType").value, id);
+  }
+
+  $("contentType").addEventListener("change", () => {
+    refreshAutoTitle();
+    refreshSubcategorySuggestions();
+  });
+
+  function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function showMessage(text, type = "success") {
+    $("message").textContent = text;
+    $("message").className = type;
+  }
+
+  async function checkSession() {
+    const { data, error } = await db.auth.getSession();
+    if (error) {
+      $("loginMessage").textContent = error.message;
+      return;
+    }
+    if (data.session) {
+      showDashboard();
+    }
+  }
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    $("loginMessage").textContent = "Logging in...";
+
+    const { error } = await db.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+
+    if (error) {
+      $("loginMessage").textContent = error.message;
+      $("loginMessage").className = "error";
+      return;
+    }
+
+    $("loginMessage").textContent = "";
+    showDashboard();
+  });
+
+  async function showDashboard() {
+    $("loginPage").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    await loadContent();
+    await loadProfile();
+    refreshAutoTitle();
+    refreshSubcategorySuggestions();
+  }
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await db.auth.signOut();
+    $("dashboard").classList.add("hidden");
+    $("loginPage").classList.remove("hidden");
+  });
+
+  async function loadProfile() {
+    const { data, error } = await db.from("profile_settings").select("*").eq("id", 1).maybeSingle();
+    if (error) { showProfileMessage("Profile settings load भएन: " + error.message, "error"); return; }
+    $("profileBio").value = data?.bio || "";
+    if (data?.image_url) {
+      $("profilePreview").src = data.image_url;
+      $("profilePreview").hidden = false;
+    }
+  }
+
+  $("profileImageFile").addEventListener("change", () => {
+    const file = $("profileImageFile").files[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { showProfileMessage("कृपया image file छान्नुहोस्।", "error"); return; }
+    $("profilePreview").src = URL.createObjectURL(file);
+    $("profilePreview").hidden = false;
+  });
+
+  $("profileForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = $("saveProfileBtn"); button.disabled = true; button.textContent = "Saving...";
+    try {
+      const { data: oldProfile } = await db.from("profile_settings").select("image_url").eq("id", 1).maybeSingle();
+      const file = $("profileImageFile").files[0];
+      const imageUrl = file ? await uploadMedia(file, "profile") : (oldProfile?.image_url || null);
+      const { error } = await db.from("profile_settings").upsert({ id: 1, image_url: imageUrl, bio: $("profileBio").value.trim(), updated_at: new Date().toISOString() });
+      if (error) throw error;
+      $("profileImageFile").value = "";
+      showProfileMessage("Profile successfully updated. Website refresh गरेपछि नयाँ फोटो देखिन्छ।");
+    } catch (error) { showProfileMessage(error.message || "Profile save भएन।", "error"); }
+    finally { button.disabled = false; button.textContent = "Save Profile"; }
+  });
+
+  $("deleteAllContentBtn").addEventListener("click", async () => {
+    const first = window.confirm("सावधान! website_content का सबै सामग्री स्थायी रूपमा हट्नेछन्। Profile Settings भने रहनेछ। अगाडि बढ्ने?");
+    if (!first) return;
+    const second = window.prompt('पुष्टि गर्न DELETE ALL लेख्नुहोस्।');
+    if (second !== "DELETE ALL") {
+      alert("Delete रद्द गरियो।");
+      return;
+    }
+    const button = $("deleteAllContentBtn");
+    button.disabled = true;
+    button.textContent = "Deleting...";
+    const { error } = await db.from("website_content").delete().not("id", "is", null);
+    button.disabled = false;
+    button.textContent = "Delete All Old Content";
+    if (error) {
+      alert("सबै सामग्री हटाउन सकिएन: " + error.message);
+      return;
+    }
+    resetForm();
+    await loadContent();
+    alert("सबै पुराना सामग्री हटाइयो। अब नयाँ सामग्री Category अनुसार 1 बाट सुरु हुन्छ।");
+  });
+
+  async function loadContent() {
+    $("contentList").textContent = "Loading content...";
+
+    const { data, error } = await db
+      .from("website_content")
+      .select("*")
+            .order("created_at", { ascending: true });
+
+    if (error) {
+      $("contentList").textContent = error.message;
+      return;
+    }
+
+    allContent = data || [];
+    updateStats();
+    renderContent();
+  }
+
+  function updateStats() {
+    $("totalCount").textContent = allContent.length;
+    $("publishedCount").textContent =
+      allContent.filter(item => item.is_published).length;
+    $("unpublishedCount").textContent =
+      allContent.filter(item => !item.is_published).length;
+  }
+
+  function renderContent() {
+    const search = $("searchBox").value.toLowerCase();
+
+    const filtered = allContent.filter(item => {
+      const matchesCategory =
+        currentCategory === "all" || item.content_type === currentCategory;
+
+      const matchesSearch =
+        (item.title || "").toLowerCase().includes(search) ||
+        (item.body || "").toLowerCase().includes(search) ||
+        (item.subcategory || "").toLowerCase().includes(search);
+
+      return matchesCategory && matchesSearch;
+    });
+
+    $("contentList").innerHTML = "";
+
+    if (!filtered.length) {
+      $("contentList").textContent = "No content found.";
+      return;
+    }
+
+    const subcategoryCounters = new Map();
+    filtered.forEach((item) => {
+      const groupKey = `${item.content_type}::${(item.subcategory || "सामान्य").trim()}`;
+      const groupNumber = (subcategoryCounters.get(groupKey) || 0) + 1;
+      subcategoryCounters.set(groupKey, groupNumber);
+      const card = document.createElement("div");
+      card.className = "item";
+
+      card.innerHTML = `
+        <h3><span class="muted">#${groupNumber}</span> ${escapeHTML(item.title)}</h3>
+        <div class="muted">
+          ${escapeHTML(categories[item.content_type] || item.content_type)}
+        </div>
+        <div class="subcategory-tag">${escapeHTML(item.subcategory || "Uncategorized / वर्गीकरण बाँकी")}</div>
+        ${(item.category_image_url || item.subcategory_image_url) ? '<div class="muted">✓ Category/Subcategory profile image set</div>' : ''}
+        <p>${escapeHTML(item.body || "").slice(0, 180)}</p>
+        <div class="muted">Media: ${escapeHTML(item.media_type || "text")}</div>
+        ${item.is_featured ? '<div class="featured-admin">✦ FEATURED / विशेष</div>' : ''}
+        <div class="status ${item.is_published ? "published" : "unpublished"}">
+          ${item.is_published ? "PUBLISHED" : "UNPUBLISHED"}
+        </div>
+        <div class="actions">
+          <button class="btn btn-small" data-action="edit">Edit</button>
+          <button class="btn btn-small btn-secondary" data-action="toggle">
+            ${item.is_published ? "Unpublish" : "Publish"}
+          </button>
+          <button class="btn btn-small btn-danger" data-action="delete">
+            Delete
+          </button>
+        </div>
+      `;
+
+      card.querySelector('[data-action="edit"]').onclick =
+        () => editContent(item);
+
+      card.querySelector('[data-action="toggle"]').onclick =
+        () => togglePublish(item);
+
+      card.querySelector('[data-action="delete"]').onclick =
+        () => deleteContent(item);
+
+      $("contentList").appendChild(card);
+    });
+  }
+
+  function normalizeForDuplicateCheck(value) {
+    return String(value || "").normalize("NFC").toLocaleLowerCase()
+      .replace(/[\s\u200b-\u200d]+/g, " ")
+      .replace(/[।,!?;:.'"“”‘’\-–—()[\]{}]/g, "").trim();
+  }
+
+  function findDuplicateContent(category, title, body, currentId) {
+    const b = normalizeForDuplicateCheck(body);
+    const t = normalizeForDuplicateCheck(title);
+    const url = normalizeForDuplicateCheck($("externalUrl").value);
+    if (!b && !url && !t) return null;
+
+    // Auto-generated titles (Muktak-1, Muktak-2...) फरक भए पनि
+    // एउटै category को उही body वा उही media URL duplicate मानिन्छ।
+    return allContent.find(item => {
+      if (String(item.id) === String(currentId || "") || item.content_type !== category) return false;
+      const oldBody = normalizeForDuplicateCheck(item.body);
+      const oldUrl = normalizeForDuplicateCheck(item.external_url || item.video_url || item.media_url);
+      if (b && oldBody && b === oldBody) return true;
+      if (url && oldUrl && url === oldUrl) return true;
+      // Body खाली भएको अवस्थामा मात्रै title fallback प्रयोग गर्ने।
+      return !b && !oldBody && t && t === normalizeForDuplicateCheck(item.title);
+    }) || null;
+  }
+
+  $("contentForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const id = $("contentId").value;
+    const category = $("contentType").value;
+    const editingItem = id ? allContent.find(item => String(item.id) === String(id)) : null;
+    const autoTitle = editingItem && editingItem.content_type === category
+      ? (editingItem.title || nextCategoryTitle(category, id))
+      : nextCategoryTitle(category, id);
+    $("title").value = autoTitle;
+    const duplicate = findDuplicateContent(category, autoTitle, $("body").value, id);
+    if (duplicate) {
+      const proceed = window.confirm(`⚠️ सम्भावित Duplicate Content भेटियो!\n\nCategory: ${categories[category] || category}\nTitle: ${duplicate.title || "(शीर्षक छैन)"}\n\nयही सामग्री पहिले नै Admin Panel मा छ। फेरि पनि Save गर्ने हो?`);
+      if (!proceed) { showMessage("Duplicate सामग्री सुरक्षित गरिएन। पुरानो सामग्री जाँच गर्नुहोस्।", "error"); return; }
+    }
+
+    $("saveBtn").disabled = true;
+    $("saveBtn").textContent = "Uploading / Saving...";
+
+    try {
+      const mediaType = $("mediaType").value;
+      const file = $("mediaFile").files[0];
+      let mediaUrl = $("currentMediaUrl").value || null;
+      if (file) mediaUrl = await uploadMedia(file);
+      const externalUrl = $("externalUrl").value.trim() || null;
+      let categoryProfileUrl = $("currentCategoryProfileUrl").value || null;
+      let subcategoryProfileUrl = $("currentSubcategoryProfileUrl").value || null;
+      const categoryProfileFile = $("categoryProfileFile").files[0];
+      const subcategoryProfileFile = $("subcategoryProfileFile").files[0];
+      if (categoryProfileFile) categoryProfileUrl = await uploadMedia(categoryProfileFile, "category-profiles");
+      if (subcategoryProfileFile) subcategoryProfileUrl = await uploadMedia(subcategoryProfileFile, "subcategory-profiles");
+      const record = {
+        content_type: $("contentType").value,
+        subcategory: $("subcategory").value.trim() || "सामान्य",
+        category_image_url: categoryProfileUrl,
+        subcategory_image_url: subcategoryProfileUrl,
+        title: $("title").value.trim(),
+        body: $("body").value,
+        video_url: ["youtube", "facebook", "tiktok", "video"].includes(mediaType) ? externalUrl : null,
+        image_url: mediaType === "image" ? mediaUrl : null,
+        media_type: mediaType,
+        media_url: mediaUrl,
+        external_url: externalUrl,
+        sort_order: allContent.filter(item => item.content_type === category &&
+          (item.subcategory || "सामान्य") === ($("subcategory").value.trim() || "सामान्य") &&
+          String(item.id) !== String(id || "")).length + 1,
+        is_published: $("isPublished").checked,
+        is_featured: $("isFeatured").checked,
+        updated_at: new Date().toISOString()
+      };
+
+      let result;
+      if (id) result = await db.from("website_content").update(record).eq("id", id);
+      else result = await db.from("website_content").insert(record);
+      if (result.error) throw result.error;
+
+      // Apply profile images to every existing row in the selected category/subcategory.
+      if (categoryProfileFile || categoryProfileUrl) {
+        const { error: categoryImageError } = await db.from("website_content")
+          .update({ category_image_url: categoryProfileUrl })
+          .eq("content_type", category);
+        if (categoryImageError) throw categoryImageError;
+      }
+      if (subcategoryProfileFile || subcategoryProfileUrl) {
+        const { error: subcategoryImageError } = await db.from("website_content")
+          .update({ subcategory_image_url: subcategoryProfileUrl })
+          .eq("content_type", category)
+          .eq("subcategory", $("subcategory").value.trim() || "सामान्य");
+        if (subcategoryImageError) throw subcategoryImageError;
+      }
+    } catch (error) {
+      showMessage(error.message || "Content save भएन।", "error");
+      $("saveBtn").disabled = false; $("saveBtn").textContent = id ? "Update Content" : "Save Content";
+      return;
+    }
+
+    $("saveBtn").disabled = false;
+    $("saveBtn").textContent = "Save Content";
+
+    showMessage(id ? "Content updated successfully!" : "Content added successfully!");
+    resetForm();
+    await loadContent();
+  });
+
+  function editContent(item) {
+    $("contentId").value = item.id;
+    $("contentType").value = item.content_type;
+    refreshSubcategorySuggestions(item.subcategory || "");
+    loadProfileImages(item.content_type, item.subcategory || "सामान्य");
+    $("categoryProfileFile").value = "";
+    $("subcategoryProfileFile").value = "";
+    $("title").value = item.title || "";
+    $("body").value = item.body || "";
+    $("mediaType").value = item.media_type || (item.video_url ? "youtube" : item.image_url ? "image" : "text");
+    $("externalUrl").value = item.external_url || item.video_url || "";
+    $("currentMediaUrl").value = item.media_url || item.image_url || "";
+    $("mediaFile").value = "";
+    $("isPublished").checked = item.is_published;
+    $("isFeatured").checked = item.is_featured === true;
+
+    $("formTitle").textContent = "Edit Content";
+    $("saveBtn").textContent = "Update Content";
+    $("cancelBtn").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    $("contentForm").reset();
+    $("contentId").value = "";
+    $("subcategory").value = "";
+    $("categoryProfileFile").value = "";
+    $("subcategoryProfileFile").value = "";
+    $("currentCategoryProfileUrl").value = "";
+    $("currentSubcategoryProfileUrl").value = "";
+    setProfilePreview("categoryProfilePreview", "");
+    setProfilePreview("subcategoryProfilePreview", "");
+    refreshSubcategorySuggestions();
+    $("currentMediaUrl").value = "";
+    $("mediaFile").value = "";
+    $("externalUrl").value = "";
+    $("mediaType").value = "text";
+    refreshAutoTitle();
+    $("isPublished").checked = true;
+    $("isFeatured").checked = false;
+    $("formTitle").textContent = "Add New Content";
+    $("saveBtn").textContent = "Save Content";
+    $("cancelBtn").classList.add("hidden");
+  }
+
+  $("cancelBtn").addEventListener("click", resetForm);
+
+  async function togglePublish(item) {
+    const { error } = await db.from("website_content")
+      .update({
+        is_published: !item.is_published,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", item.id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    await loadContent();
+  }
+
+  async function deleteContent(item) {
+    if (!confirm(`Delete "${item.title}" permanently?`)) return;
+
+    const { error } = await db.from("website_content")
+      .delete()
+      .eq("id", item.id);
+
+    if (error) {
+      alert(error.message);
+      return;
+    }
+
+    await loadContent();
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn")
+        .forEach(btn => btn.classList.remove("active"));
+
+      button.classList.add("active");
+      currentCategory = button.dataset.category;
+      const isProfile = currentCategory === "profile";
+      $("profilePanel").classList.toggle("hidden", !isProfile);
+      $("contentWorkspace").classList.toggle("hidden", isProfile);
+      document.querySelector(".stats").classList.toggle("hidden", isProfile);
+
+      $("pageTitle").textContent =
+        currentCategory === "all"
+          ? "Dashboard Overview"
+          : categories[currentCategory];
+
+      $("listTitle").textContent =
+        currentCategory === "all"
+          ? "All Content"
+          : categories[currentCategory];
+
+      if (!isProfile) {
+        $("contentType").value = currentCategory === "all" ? "muktak" : currentCategory;
+        refreshSubcategorySuggestions();
+      }
+      renderContent();
+    });
+  });
+
+  $("searchBox").addEventListener("input", renderContent);
+
+  checkSession();
+</script>
+
+</body>
+</html>
+
