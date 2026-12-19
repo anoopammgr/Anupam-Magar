@@ -240,7 +240,70 @@ button,input{font:inherit}
     }
 }
 
-  </style>
+ 
+/* Social Media Contact Links */
+.social-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+
+.social-links a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 17px;
+  border: 1px solid #ead9dc;
+  border-radius: 30px;
+  background: #fff;
+  color: #791d2d;
+  font-size: 12px;
+  font-weight: 700;
+  transition: 0.25s;
+}
+
+.social-links a:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 7px 18px #791d2d20;
+}
+
+.social-icon {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.facebook {
+  background: #1877f2;
+  color: white;
+}
+
+.instagram {
+  background: #e4405f;
+  color: white;
+}
+
+.tiktok {
+  background: #171717;
+  color: white;
+}
+
+@media(max-width: 600px) {
+  .social-links {
+    gap: 10px;
+  }
+  .social-links a {
+    padding: 9px 12px;
+  }
+}
+ </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer>
 /* =========================================================
@@ -897,7 +960,54 @@ videos: [
       <div class="collection" id="thoughtList"></div>
     </section></section>
 
-    <section class="page" id="contact"><section class="contact-section">
+    
+<section class="page" id="contact">
+  <section class="contact-section">
+
+    <span class="overline">LET'S CONNECT</span>
+
+    <h1>शब्दबाट <em>संवादसम्म।</em></h1>
+
+    <p>
+      कुरा गरौँ, विचार साटौँ र सम्पर्कमा रहौँ।
+      तपाईंको प्रतिक्रिया र सुझाव स्वागतयोग्य छन्।
+    </p>
+
+    <a class="btn btn-light"
+       href="https://wa.me/9779746992130"
+       target="_blank"
+       rel="noopener noreferrer">
+       WhatsApp मा सम्पर्क गर्नुहोस् ↗
+    </a>
+
+    <div class="social-links">
+
+      <a href="https://www.facebook.com/anupammagars19"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Facebook">
+        <span class="social-icon facebook">f</span>
+        Facebook
+      </a>
+
+      <a href="https://www.instagram.com/ianupam_s19"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Instagram">
+        <span class="social-icon instagram">◎</span>
+        Instagram
+      </a>
+
+      <a href="https://www.tiktok.com/@anupam_101"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="TikTok">
+        <span class="social-icon tiktok">♪</span>
+        TikTok
+      </a>
+
+    </div>
+
+  </section>
+</section>
+
       <span class="overline">LET'S CONNECT</span><h1>शब्दबाट <em>संवादसम्म।</em></h1>
       <p>कुरा गरौँ, विचार साटौँ र सम्पर्कमा रहौँ। तपाईंको प्रतिक्रिया र सुझाव स्वागतयोग्य छन्।</p>
       <a class="btn btn-light" href="https://wa.me/9779746992130?text=Hello%2C%20I%20visited%20your%20website." target="_blank" rel="noopener noreferrer">WhatsApp मा सम्पर्क गर्नुहोस् ↗</a>
